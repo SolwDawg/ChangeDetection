@@ -1,0 +1,6 @@
+allowBuilds:
+  # esbuild là dependency gián tiếp của bộ công cụ và cần build binary cục bộ.
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@rolldown/binding-android-arm64@1.2.2'
+  - '@rolldown/binding-linux-arm64-musl@1.2.2'

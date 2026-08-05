@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  TEMPLATE MỤC LỤC /teach (lessons/index.html). KHÔNG sửa <head> & khối <style>.
+  Liệt kê MỌI bài, nhóm theo module, có thanh tiến độ + bài "sắp tới".
+  Bài đã có file: dùng <a href>. Bài chưa soạn: dùng <span class="soon">.
+  Badge: done (đã học) · now (đang ở/ sẵn sàng) · soon (sắp tới).
+  Cập nhật file này MỖI khi thêm bài mới.
+  ============================================================================
+-->
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lộ trình tái xây dựng changedetection.io</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lesson.css">
+<style>
+  .hero { text-align: center; margin-bottom: 14px; }
+  .hero h1 { font-size: 2.4rem; }
+  .progress-wrap { margin: 26px 0 40px; }
+  .progress-bar { height: 10px; background: var(--bg-card); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+  .progress-label { text-align: center; color: var(--text-dim); font-size: 14px; margin-top: 8px; }
+  .module { margin: 30px 0; }
+  .module-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .module-num { font-family: var(--mono); color: var(--accent); font-weight: 600; font-size: 14px; }
+  .module-head h2 { border: none; margin: 14px 0 2px; padding: 0; font-size: 1.35rem; }
+  .module-why { color: var(--text-dim); font-size: 14px; margin: 0 0 12px; }
+  .lessons-list { list-style: none; padding: 0; margin: 0; }
+  .lessons-list li { margin: 6px 0; }
+  .lessons-list a, .lessons-list span.soon {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-soft); font-size: 15px;
+  }
+  .lessons-list a { color: var(--text); }
+  .lessons-list a:hover { border-color: var(--accent); background: var(--bg-card); }
+  .lessons-list span.soon { color: var(--text-dim); border-style: dashed; }
+  .badge { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 6px; flex-shrink: 0; }
+  .badge.done { background: rgba(74,222,128,.15); color: var(--green); }
+  .badge.now  { background: rgba(56,189,248,.15); color: var(--accent); }
+  .badge.soon { background: #232838; color: var(--text-dim); }
+  .lcount { margin-left: auto; font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+  .intro-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent-2); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="lesson-tag">🔭 Change Detection · Reconstruction path</span>
+    <h1>Tự xây lại changedetection.io từ nguyên lý</h1>
+    <p class="subtitle">Từ một watch đơn giản đến hệ thống fetch, diff, history, scheduler, Playwright và notification có thể vận hành thật.</p>
+  </div>
+
+  <div class="intro-card">
+    <strong>Cách học:</strong> đối chiếu mã nguồn Python đã khóa tại commit <code>aac6fcf</code>, nhưng xây <strong>ChangeLab</strong>
+    bằng TypeScript/Node.js. Mỗi bài nhỏ thêm một mảnh chạy được; hai cổng benchmark sẽ kiểm tra liệu có đáng tách thành phần bằng Go.
+    Lộ trình dự kiến 116 bài và sẽ co giãn theo kết quả thực hành.
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+    <div class="progress-label">0 / ~116 bài · chờ duyệt roadmap trước Bài 00</div>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 0</span><span class="lcount">1 bài</span></div>
+    <h2>Sân tập chạy thật</h2>
+    <p class="module-why">Không học chay: khóa toolchain trên chính máy này và dựng walking skeleton mà mọi bài sau tiếp tục mở rộng.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge now">Bài 00</span> Dựng môi trường và walking skeleton ChangeLab <span class="lcount">khởi động + sanity test</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 1</span><span class="lcount">5 bài</span></div>
+    <h2>Bài toán, ngôn ngữ miền và invariant</h2>
+    <p class="module-why">Muốn viết lại thay vì sao chép, trước hết phải biết hệ thống hứa điều gì, trạng thái nào tồn tại và điều gì tuyệt đối không được sai.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 01</span> Hợp đồng sản phẩm: website change detection thực sự giải quyết gì? <span class="lcount">acceptance spec</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 02</span> Ubiquitous language: Watch, Check, Snapshot, Change, Notification <span class="lcount">domain types</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 03</span> Vòng đời của một Watch dưới dạng state machine <span class="lcount">transition tests</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 04</span> Một lần kiểm tra end-to-end trong bộ nhớ <span class="lcount">vertical slice đầu tiên</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 05</span> Yêu cầu phi chức năng và failure budget <span class="lcount">quality gates</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 2</span><span class="lcount">6 bài</span></div>
+    <h2>Đọc kiến trúc hệ thống tham chiếu</h2>
+    <p class="module-why">Lần theo composition root và các seam thật để phân biệt domain decision với chi tiết Flask/Python.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 06</span> Startup, CLI và composition root <span class="lcount">bootstrap contract</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 07</span> Ranh giới Flask app, REST API và server-rendered UI <span class="lcount">delivery ports</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 08</span> Model và file-backed datastore <span class="lcount">repository port</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 09</span> Scheduler, priority queue và worker pool <span class="lcount">job contracts</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 10</span> Fetcher → processor → history → notification <span class="lcount">pipeline ports</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 11</span> Plugin seams và bản đồ kiến trúc tái xây dựng <span class="lcount">extension registry</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 3</span><span class="lcount">7 bài</span></div>
+    <h2>Nền TypeScript cho một backend dài hạn</h2>
+    <p class="module-why">Bắc cầu từ JS/TS cơ bản sang async lifecycle, error model và module boundary cần cho hệ thống nền chạy lâu.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 12</span> Event loop, Promise và I/O concurrency <span class="lcount">async probe</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 13</span> Strict types và discriminated unions <span class="lcount">typed domain events</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 14</span> Error taxonomy: lỗi miền, lỗi tạm thời và lỗi vĩnh viễn <span class="lcount">Result contract</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 15</span> Timeout và cooperative cancellation <span class="lcount">AbortSignal helper</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 16</span> Module boundary và dependency inversion <span class="lcount">ports/adapters layout</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 17</span> Typed configuration và validation <span class="lcount">config loader</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 18</span> Test harness và walking skeleton có health check <span class="lcount">green integration test</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 4</span><span class="lcount">8 bài</span></div>
+    <h2>Domain model, cấu hình và persistence</h2>
+    <p class="module-why">Tách dữ liệu bền vững khỏi object runtime, mã hóa invariant và giữ khả năng nâng cấp dữ liệu qua nhiều phiên bản.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 19</span> Watch entity và định danh ổn định <span class="lcount">Watch aggregate</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 20</span> Value object cho URL, interval và schedule <span class="lcount">validated values</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 21</span> Cấu hình kế thừa System → Tag → Watch <span class="lcount">resolver + tests</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 22</span> Invariant, dirty tracking và edited flags <span class="lcount">state guard</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 23</span> Check, Snapshot và Change là ba khái niệm khác nhau <span class="lcount">history model</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 24</span> Repository contract và layout lưu trữ <span class="lcount">file repository</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 25</span> Atomic write, lock và crash consistency <span class="lcount">safe persistence</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 26</span> Migration, backup và retention policy <span class="lcount">versioned schema</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 5</span><span class="lcount">9 bài</span></div>
+    <h2>Thu thập nhanh bằng HTTP và biên an toàn</h2>
+    <p class="module-why">Fetcher là cửa ngõ dữ liệu không tin cậy; học đúng HTTP, timeout, proxy và SSRF trước khi đưa browser vào.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 27</span> HTTP request/response semantics cho monitoring <span class="lcount">HTTP fixtures</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 28</span> Fetcher port và capability model <span class="lcount">Fetcher interface</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 29</span> Headers, method, body, auth và template values <span class="lcount">request builder</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 30</span> Content-Type, encoding và binary payload <span class="lcount">decoder pipeline</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 31</span> Timeout, retry, backoff và cancellation <span class="lcount">retry policy</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 32</span> Redirect, status code, TLS và empty response <span class="lcount">response classifier</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 33</span> Proxy selection, jitter và rate limiting <span class="lcount">traffic policy</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 34</span> SSRF, DNS rebinding, parser differential và file URI <span class="lcount">URL safety gate</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 35</span> Hoàn thiện fast HTTP fetcher vertical slice <span class="lcount">HTTP watch chạy thật</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 6</span><span class="lcount">9 bài</span></div>
+    <h2>Playwright và browser automation</h2>
+    <p class="module-why">Browser giải được trang động nhưng đổi lại bằng RAM, độ trễ, lifecycle phức tạp và một mặt tấn công lớn hơn.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 36</span> Khi nào HTTP đủ, khi nào phải dùng browser <span class="lcount">fetch policy</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 37</span> Browser, context và page lifecycle <span class="lcount">isolated session</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 38</span> Navigation, auto-wait và readiness strategy <span class="lcount">stable navigation</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 39</span> Browser Steps dưới dạng command model <span class="lcount">step executor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 40</span> CSS/XPath selectors và dữ liệu Visual Selector <span class="lcount">element probe</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 41</span> Headers, cookies, proxy, session và custom JavaScript <span class="lcount">browser options</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 42</span> Screenshot toàn trang và memory discipline <span class="lcount">artifact capture</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 43</span> Browser từ xa: Playwright protocol, CDP và service topology <span class="lcount">remote adapter</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 44</span> Browser fetcher chịu timeout, crash và cleanup <span class="lcount">browser watch chạy thật</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 7</span><span class="lcount">10 bài</span></div>
+    <h2>Chuẩn hóa nội dung và filter pipeline</h2>
+    <p class="module-why">Change detection chỉ đáng tin khi cùng một nội dung luôn đi qua một pipeline xác định và thứ tự transform được kiểm soát.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 45</span> Phân loại HTML, JSON, text, RSS, PDF và binary <span class="lcount">stream classifier</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 46</span> Tại sao thứ tự pipeline là một invariant <span class="lcount">pipeline composer</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 47</span> HTML → text mà vẫn giữ nghĩa <span class="lcount">text extractor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 48</span> Include filters bằng CSS và XPath <span class="lcount">selector filters</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 49</span> Subtractive selectors và bài toán ancestor context <span class="lcount">noise removal</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 50</span> JSON canonicalization, JSONPath và jq boundary <span class="lcount">JSON processor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 51</span> Tiền xử lý RSS và PDF <span class="lcount">document adapters</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 52</span> Whitespace, dedupe và sort transformations <span class="lcount">stable transforms</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 53</span> Regex extraction và line filters <span class="lcount">extract rules</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 54</span> Golden tests cho tính xác định của pipeline <span class="lcount">fixture suite</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 8</span><span class="lcount">9 bài</span></div>
+    <h2>Ngữ nghĩa thay đổi, diff và lịch sử</h2>
+    <p class="module-why">Một byte khác chưa chắc là một thay đổi đáng báo; module này định nghĩa chính xác quan sát, thay đổi, nhiễu và lịch sử.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 55</span> Observation khác Change; lần kiểm tra đầu tiên là gì? <span class="lcount">change semantics</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 56</span> Checksum, cache và config-aware invalidation <span class="lcount">digest cache</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 57</span> Ignore text và hai luồng display/checksum <span class="lcount">noise-aware digest</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 58</span> Diff algorithm, tokenization và context <span class="lcount">diff engine</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 59</span> Trigger, negative rule và custom condition <span class="lcount">rule engine</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 60</span> Unique-line detection và chống notification noise <span class="lcount">novelty filter</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 61</span> Snapshot index, compression và artifact layout <span class="lcount">history store</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 62</span> Retention, version range và truy vấn lịch sử <span class="lcount">history API</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 63</span> Processor strategy: text, restock và image <span class="lcount">processor registry</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 9</span><span class="lcount">9 bài</span></div>
+    <h2>Scheduling, queue, concurrency và cổng Go</h2>
+    <p class="module-why">Đây là nơi correctness gặp tải thật: fairness, dedupe, race, backpressure và resource budget quyết định hệ thống có sống lâu hay không.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 64</span> Interval, timezone và cửa sổ lịch kiểm tra <span class="lcount">schedule evaluator</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 65</span> Polling scheduler, overdue ordering và fairness <span class="lcount">scheduler loop</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 66</span> Priority queue, dedupe và backpressure <span class="lcount">bounded queue</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 67</span> Claim protocol và race condition giữa worker <span class="lcount">job ownership</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 68</span> Async I/O, CPU pool và event-loop lag <span class="lcount">work classifier</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 69</span> Idempotency, retry và delivery semantics <span class="lcount">safe retry</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 70</span> Cancellation, restart, graceful shutdown và health <span class="lcount">worker lifecycle</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 71</span> Resource budget cho HTTP và Chromium workers <span class="lcount">concurrency limiter</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 72</span> Benchmark Node.js vs Go: đo trước khi tách <span class="lcount">ADR cổng hiệu năng</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 10</span><span class="lcount">10 bài</span></div>
+    <h2>Notification, API, UI và realtime</h2>
+    <p class="module-why">Đưa kết quả tới con người hoặc hệ thống khác mà không để delivery failure phá hỏng check pipeline.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 73</span> Notification domain và cascading configuration <span class="lcount">notification model</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 74</span> Template context và lazy diff rendering <span class="lcount">message renderer</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 75</span> Tách notification queue khỏi check queue <span class="lcount">delivery worker</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 76</span> Webhook adapter, retry và idempotency key <span class="lcount">webhook chạy thật</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 77</span> Adapter breadth thay vì hard-code provider <span class="lcount">provider port</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 78</span> REST resources và OpenAPI contract-first <span class="lcount">API skeleton</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 79</span> Watch CRUD, history, tag, search và import <span class="lcount">resource endpoints</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 80</span> API key, session, CSRF, CORS và access policy <span class="lcount">auth boundary</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 81</span> Server-rendered UI hay SPA: chọn theo nhu cầu <span class="lcount">minimal dashboard</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 82</span> Realtime status, queue UI và Visual Selector contract <span class="lcount">live updates</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 11</span><span class="lcount">8 bài</span></div>
+    <h2>Processor chuyên biệt và extensibility</h2>
+    <p class="module-why">Mở rộng hành vi mà không làm lõi vỡ vụn, đồng thời nhận diện phần nào là domain mới chứ không chỉ là thêm một if.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 83</span> Plugin contracts, discovery và compatibility <span class="lcount">plugin API</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 84</span> Restock, LD+JSON và price extraction <span class="lcount">restock processor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 85</span> Image SSIM/pixel diff và threshold <span class="lcount">image processor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 86</span> RSS và PDF trong điều kiện production <span class="lcount">robust adapters</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 87</span> LLM intent filtering khác change summarization <span class="lcount">AI policy port</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 88</span> Token budget, prompt boundary và LLM failure <span class="lcount">budget guard</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 89</span> i18n, locale, currency và timezone <span class="lcount">localization layer</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 90</span> Backup, import/export và extension compatibility <span class="lcount">portable archive</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 12</span><span class="lcount">10 bài</span></div>
+    <h2>Security, observability, hiệu năng và vận hành</h2>
+    <p class="module-why">Một monitor chạy nền phải tự nói nó đang khỏe hay hỏng, bảo vệ secret và chịu được dữ liệu/web page thù địch.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 91</span> Config, environment và secret lifecycle <span class="lcount">production config</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 92</span> Structured logs và domain events <span class="lcount">correlated logs</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 93</span> Metrics và distributed tracing boundaries <span class="lcount">telemetry hooks</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 94</span> Liveness, readiness và worker health <span class="lcount">health probes</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 95</span> Artifact cleanup, memory pressure và leak hunting <span class="lcount">resource janitor</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 96</span> Threat model: SSRF, traversal, injection và hostile pages <span class="lcount">security tests</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 97</span> Docker, volume, reverse proxy và process signals <span class="lcount">container image</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 98</span> Scale-up, scale-out và tách browser service <span class="lcount">deployment topology</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 99</span> Load test, profiling và capacity model <span class="lcount">performance report</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 100</span> Recovery, runbook và production deployment <span class="lcount">operable release</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 13</span><span class="lcount">8 bài</span></div>
+    <h2>Testing, tiến hóa schema và wisdom từ upstream</h2>
+    <p class="module-why">Dùng test để giữ hành vi khi kiến trúc thay đổi, và dùng bug thật của upstream để luyện tư duy hơn là chỉ đọc happy path.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 101</span> Test pyramid và contract boundaries <span class="lcount">test strategy</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 102</span> Pure unit test và property-based thinking <span class="lcount">domain properties</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 103</span> Integration test bằng local HTTP fixtures <span class="lcount">network testbed</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 104</span> Playwright end-to-end tests <span class="lcount">browser regression</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 105</span> Concurrency test và failure injection <span class="lcount">race/fault suite</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 106</span> Golden, snapshot, OpenAPI và parity tests <span class="lcount">reference harness</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 107</span> Schema migrations, CI và compatibility matrix <span class="lcount">upgrade pipeline</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 108</span> License, ADR, issue archaeology và upstream wisdom <span class="lcount">decision dossier</span></span></li>
+    </ul>
+  </div>
+
+  <div class="module">
+    <div class="module-head"><span class="module-num">Module 14</span><span class="lcount">7 bài</span></div>
+    <h2>Capstone: chứng minh bản tái xây dựng</h2>
+    <p class="module-why">Chuyển sang chế độ thử thách: bạn tự đưa quyết định, code và bằng chứng; tôi review như một senior theo năm trục.</p>
+    <ul class="lessons-list">
+      <li><span class="soon"><span class="badge soon">Bài 109</span> Đóng băng scope và parity matrix <span class="lcount">release contract</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 110</span> Architecture review và bộ ADR cuối <span class="lcount">design baseline</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 111</span> Hoàn thiện core end-to-end MVP <span class="lcount">complete core</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 112</span> Parity browser, filter, history và notification <span class="lcount">feature parity</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 113</span> Security review và failure drills <span class="lcount">hardened build</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 114</span> Benchmark cuối và quyết định optional Go split <span class="lcount">measured architecture</span></span></li>
+      <li><span class="soon"><span class="badge soon">Bài 115</span> Deploy, demo và bảo vệ thiết kế <span class="lcount">final release</span></span></li>
+    </ul>
+  </div>
+
+  <p class="try-it" style="text-align:center; margin-top:40px;">
+    📌 Lộ trình <strong>co giãn</strong>: nắm nhanh thì gộp bài, vấp thì tách thêm bài luyện.<br>
+    Reference cheat-sheet được tạo sau tối đa mỗi 5 bài hoặc khi kết thúc module; ranh giới module có mini-recall trộn kiến thức cũ.<br>
+    Muốn thêm/bớt/đổi thứ tự — cứ nói với tôi (người dạy) bất cứ lúc nào.
+  </p>
+</div>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  BÀI 00 /teach — Chỉ thay nội dung từ template chuẩn; giữ nguyên cấu trúc head.
+  Mọi ví dụ lệnh và mã nguồn đã được kiểm chứng trong một thư mục tạm sạch.
+  ============================================================================
+-->
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 00 · Dựng môi trường và walking skeleton ChangeLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<div class="wrap">
+
+  <span class="lesson-tag">Module 0 · Bài 00</span>
+  <h1>Dựng môi trường và walking skeleton ChangeLab</h1>
+  <p class="subtitle">Tạo một lát cắt chạy xuyên suốt từ entry point đến HTTP response và integration test — đủ nhỏ để hiểu, đủ thật để mọi bài sau tiếp tục mở rộng.</p>
+  <p class="meta-line">⏱ ~30 phút · 🎯 Mục tiêu: cài dependency từ lockfile, chạy <code>pnpm check</code> với 2 test xanh, rồi tự gọi được <code>GET /health</code>.</p>
+
+  <div class="callout bridge">
+    <div class="ct">🌉 Bắc cầu từ JavaScript/TypeScript bạn đã biết</div>
+    <p>Bạn đã biết viết hàm, object, import và type cơ bản. Một hệ thống thật cần thêm một điều nền tảng: bất kỳ ai lấy source về cũng phải dựng được <strong>cùng môi trường</strong>, chạy <strong>cùng kiểm tra</strong>, và quan sát <strong>cùng hành vi</strong>. Bài này biến các mảnh kiến thức rời thành một vòng lặp kỹ thuật có thể lặp lại.</p>
+  </div>
+
+  <h2>1. “Walking skeleton” là gì — và tại sao bắt đầu ở đây?</h2>
+  <p><em>Walking skeleton</em> là phiên bản nhỏ nhất đi qua các ranh giới kiến trúc thật. Với ChangeLab, đường đi đầu tiên là:</p>
+
+  <table class="data">
+    <thead><tr><th>Chặng</th><th>Bằng chứng quan sát được</th></tr></thead>
+    <tbody>
+      <tr><td>Entry point</td><td><code>src/main.ts</code> đọc cấu hình và mở cổng TCP</td></tr>
+      <tr><td>HTTP adapter</td><td><code>src/server.ts</code> nhận request và trả JSON</td></tr>
+      <tr><td>System boundary</td><td><code>fetch()</code> gọi qua loopback network thật</td></tr>
+      <tr><td>Verification</td><td>TypeScript kiểm tra type; Vitest kiểm tra hành vi</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout why">
+    <div class="ct">💡 Điểm cốt lõi</div>
+    <p>Ta chưa xây tính năng theo dõi website. Ta đang xây <strong>đường ray kiểm chứng</strong> để mỗi tính năng sau này có thể được thêm vào mà không phải đoán hệ thống còn chạy hay không. Đây cũng là baseline đầu tiên để benchmark Node với Go sau này.</p>
+  </div>
+
+  <h2>2. Kiểm kê đúng chiếc máy đang dùng</h2>
+  <p>Không cài thêm Go hay Docker ở Bài 00. Hai công cụ đó chưa tham gia vòng lặp hiện tại; cài sớm chỉ làm tăng số biến phải xử lý. Trên máy Windows này, các phiên bản đã được kiểm tra là:</p>
+
+  <table class="data">
+    <thead><tr><th>Công cụ</th><th>Trạng thái hiện tại</th><th>Vai trò trong Bài 00</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js</td><td><code>v24.12.0</code></td><td>Runtime và HTTP server</td></tr>
+      <tr><td>pnpm</td><td><code>11.9.0</code></td><td>Cài dependency từ lockfile</td></tr>
+      <tr><td>Git</td><td><code>2.52.0.windows.1</code></td><td>Quan sát thay đổi; bài này không commit</td></tr>
+      <tr><td>Go</td><td class="nullcell">Chưa cài</td><td>Chưa cần; dùng tại hai cổng benchmark</td></tr>
+      <tr><td>Docker</td><td class="nullcell">Chưa cài</td><td>Chưa cần; dùng ở module triển khai</td></tr>
+    </tbody>
+  </table>
+
+  <p>Mở PowerShell và tự đối chiếu ba công cụ đang dùng:</p>
+
+  <div class="code-block">
+    <span class="code-label">PowerShell — chỉ đọc thông tin môi trường</span>
+<pre><code><span class="cmt"># Không thay đổi máy; chỉ in phiên bản đang thực thi.</span>
+node --version
+pnpm --version
+git --version</code></pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-label">Kết quả đã kiểm chứng trên máy này</span>
+<pre><code><span class="cmt"># Ba dòng chính cần khớp; phần tiền tố của Git có thể là "git version".</span>
+v24.12.0
+11.9.0
+git version 2.52.0.windows.1</code></pre>
+  </div>
+
+  <div class="callout warn">
+    <div class="ct">⚠️ Khi nào phải dừng?</div>
+    <p>Nếu Node không thuộc major 24 hoặc pnpm không thuộc major 11, đừng tự nâng/hạ bản toàn máy. Gửi nguyên output cho người dạy để ta điều chỉnh có kiểm soát. <code>package.json</code> cố ý ghi rõ hai khoảng phiên bản này.</p>
+  </div>
+
+  <h2>3. Bốn lớp tạo nên môi trường lặp lại được</h2>
+
+  <table class="data">
+    <thead><tr><th>Tệp / công cụ</th><th>Hợp đồng mà nó giữ</th><th>Nếu thiếu</th></tr></thead>
+    <tbody>
+      <tr><td><code>package.json</code></td><td>Tên script, runtime range, dependency trực tiếp</td><td>Mỗi người phải nhớ lệnh và chọn package bằng tay</td></tr>
+      <tr><td><code>pnpm-lock.yaml</code></td><td>Đồ thị dependency chính xác</td><td>Cùng source nhưng có thể nhận dependency gián tiếp khác nhau</td></tr>
+      <tr><td><code>pnpm-workspace.yaml</code></td><td>Chính sách pnpm của riêng dự án</td><td>Script build có thể bị chạy hoặc chặn không nhất quán</td></tr>
+      <tr><td><code>tsconfig.json</code></td><td>Luật type và module</td><td>Editor, test và CI có thể hiểu TypeScript khác nhau</td></tr>
+    </tbody>
+  </table>
+
+  <p>Dependency được khóa chính xác, không dùng dấu <code>^</code> hay <code>~</code>:</p>
+
+  <table class="data">
+    <thead><tr><th>Package cục bộ</th><th>Phiên bản</th><th>Một trách nhiệm</th></tr></thead>
+    <tbody>
+      <tr><td><code>typescript</code></td><td><code>7.0.2</code></td><td>Kiểm tra type bằng <code>tsc --noEmit</code></td></tr>
+      <tr><td><code>@types/node</code></td><td><code>24.13.3</code></td><td>Type cho API Node 24</td></tr>
+      <tr><td><code>tsx</code></td><td><code>4.23.5</code></td><td>Chạy TypeScript trực tiếp khi phát triển</td></tr>
+      <tr><td><code>vitest</code></td><td><code>4.1.10</code></td><td>Chạy test tự động</td></tr>
+    </tbody>
+  </table>
+
+  <p><a href="https://tsx.is/getting-started" target="_blank" rel="noopener noreferrer">Tài liệu chính thức của tsx</a> mô tả cách chạy tệp TypeScript trực tiếp; <a href="https://vitest.dev/guide/" target="_blank" rel="noopener noreferrer">hướng dẫn Vitest</a> xác nhận <code>vitest run</code> chạy test một lần, phù hợp với lệnh kiểm tra có điểm kết thúc.</p>
+
+  <h2>4. Cài đúng đồ thị dependency trước khi dùng tool</h2>
+  <p>Từ đây, mọi tool TypeScript đều là dependency <strong>cục bộ</strong> của ChangeLab. Không chạy <code>npm install -g</code> và không dựa vào một bản <code>tsc</code> tình cờ có sẵn trên máy.</p>
+
+  <div class="code-block">
+    <span class="code-label">PowerShell — chuỗi lệnh chuẩn của Bài 00</span>
+<pre><code><span class="cmt"># Đi vào đúng project thực hành, không phải project Python gốc.</span>
+Set-Location 'C:\Projects\changedetection.io\changelab'
+
+<span class="cmt"># Cài đúng lockfile; lệnh sẽ thất bại nếu manifest và lockfile lệch nhau.</span>
+pnpm install --frozen-lockfile</code></pre>
+  </div>
+
+  <p>Theo <a href="https://pnpm.io/cli/install" target="_blank" rel="noopener noreferrer">tài liệu <code>pnpm install</code></a>, chế độ <code>--frozen-lockfile</code> không tạo lại lockfile và sẽ thất bại khi cần cập nhật nó. Ta chọn hành vi “fail rõ ràng” vì âm thầm đổi dependency sẽ phá tính lặp lại.</p>
+
+  <p>pnpm cũng yêu cầu khai báo package nào được phép chạy build script. Cấu hình dự án phê duyệt đúng một dependency gián tiếp:</p>
+
+  <div class="code-block">
+    <span class="code-label">YAML — changelab/pnpm-workspace.yaml</span>
+<pre><code>allowBuilds:
+  <span class="cmt"># esbuild cần cài binary cục bộ; không mở quyền cho package khác.</span>
+  esbuild: true
+minimumReleaseAgeExclude:
+  <span class="cmt"># Hai artifact đa nền tảng thuộc đúng lockfile đã kiểm chứng.</span>
+  - '@rolldown/binding-android-arm64@1.2.2'
+  - '@rolldown/binding-linux-arm64-musl@1.2.2'</code></pre>
+  </div>
+
+  <p><a href="https://pnpm.io/settings#allowbuilds" target="_blank" rel="noopener noreferrer">Tài liệu cấu hình pnpm</a> định nghĩa <code>allowBuilds</code> là map cho phép hoặc chặn script cài đặt theo từng package. Đánh đổi ở đây là phải duy trì allowlist, đổi lại một dependency mới không tự có quyền chạy mã trong lúc cài.</p>
+
+  <div class="callout tip">
+    <div class="ct">✅ Dấu hiệu cài đặt đúng</div>
+    <p>Output phải kết thúc với <code>Done</code> và có dòng postinstall của <code>esbuild</code> hoàn tất. Lần cài sạch đã được kiểm chứng với 51 package; số dòng tiến trình có thể khác vì cache nhưng bốn phiên bản trực tiếp phía trên phải khớp.</p>
+  </div>
+
+  <h2>5. Đọc walking skeleton theo chiều request đi qua</h2>
+  <p><code>src/main.ts</code> là <em>composition root</em>: nơi ghép cấu hình với server và gây side effect <code>listen()</code>. Còn <code>src/server.ts</code> chỉ tạo server; nhờ đó test có thể sở hữu lifecycle của nó.</p>
+
+  <div class="code-block">
+    <span class="code-label">TypeScript — phần cốt lõi của src/server.ts</span>
+<pre><code><span class="kw">import</span> { createServer, <span class="kw">type</span> Server } <span class="kw">from</span> <span class="str">"node:http"</span>;
+
+<span class="kw">export interface</span> HealthDocument {
+  service: <span class="str">"changelab"</span>;
+  status: <span class="str">"ok"</span>;
+  version: <span class="num">1</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">createChangeLabServer</span>(): Server {
+  <span class="kw">return</span> <span class="fn">createServer</span>((request, response) =&gt; {
+    <span class="kw">if</span> (request.method === <span class="str">"GET"</span> &amp;&amp; request.url === <span class="str">"/health"</span>) {
+      <span class="kw">const</span> body = JSON.stringify({
+        service: <span class="str">"changelab"</span>, status: <span class="str">"ok"</span>, version: <span class="num">1</span>,
+      });
+
+      <span class="cmt">// Đây là HTTP response thật, không phải lời gọi hàm giả lập.</span>
+      response.writeHead(<span class="num">200</span>, {
+        <span class="str">"content-type"</span>: <span class="str">"application/json; charset=utf-8"</span>,
+      });
+      response.end(body);
+      <span class="kw">return</span>;
+    }
+
+    response.writeHead(<span class="num">404</span>, {
+      <span class="str">"content-type"</span>: <span class="str">"application/json; charset=utf-8"</span>,
+    });
+    response.end(JSON.stringify({ error: <span class="str">"not_found"</span> }));
+  });
+}</code></pre>
+  </div>
+
+  <p>Node cung cấp HTTP server trong standard library; <a href="https://nodejs.org/download/release/latest-v24.x/docs/api/http.html#httpcreateserveroptions-requestlistener" target="_blank" rel="noopener noreferrer">API chính thức của <code>http.createServer()</code></a> cho biết request listener được gắn vào sự kiện request. Chưa cần framework giúp baseline ít nhiễu và làm rõ ranh giới HTTP trước khi thêm abstraction.</p>
+
+  <p><code>package.json</code> đặt <code>"type": "module"</code>, còn TypeScript dùng <code>module</code> và <code>moduleResolution</code> là <code>NodeNext</code>. Vì vậy import nội bộ viết <code>./server.js</code> theo địa chỉ runtime ESM, dù source hiện tại là <code>server.ts</code>. <a href="https://www.typescriptlang.org/tsconfig/module.html#node16node18node20nodenext" target="_blank" rel="noopener noreferrer">Tài liệu TypeScript về NodeNext</a> mô tả chế độ này tích hợp với hệ thống module native của Node.</p>
+
+  <div class="callout why">
+    <div class="ct">💡 Vì sao tách “tạo server” khỏi “mở cổng”?</div>
+    <p>Nếu import một module là lập tức chiếm cổng 3100, test sẽ khó cô lập, dễ xung đột và khó dọn tài nguyên. Trả về một <code>Server</code> chưa listen trao quyền sở hữu lifecycle cho caller: ứng dụng chọn cổng cố định; test chọn cổng ngẫu nhiên và tự đóng.</p>
+  </div>
+
+  <h2>6. Type-check và test hành vi bằng một cổng kiểm tra</h2>
+  <p>Sau bước cài đặt ngay phía trên, chạy cổng kiểm tra duy nhất:</p>
+
+  <div class="code-block">
+    <span class="code-label">PowerShell — dùng các tool vừa cài cục bộ</span>
+<pre><code><span class="cmt"># Chạy strict type-check trước; chỉ chạy test khi type-check thành công.</span>
+pnpm check</code></pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-label">Kết quả cốt lõi đã kiểm chứng</span>
+<pre><code><span class="cmt"># Đường dẫn và thời gian có thể khác; bốn dòng kết quả này phải cùng ý nghĩa.</span>
+$ tsc --noEmit
+$ vitest run
+Test Files  1 passed (1)
+Tests       2 passed (2)</code></pre>
+  </div>
+
+  <p><code>strict: true</code> bật họ kiểm tra nghiêm ngặt của TypeScript; ta còn bật thêm <code>noUncheckedIndexedAccess</code> và <code>exactOptionalPropertyTypes</code> để buộc các trạng thái “có thể thiếu” xuất hiện trong type thay vì ẩn trong runtime. Xem định nghĩa chính thức tại <a href="https://www.typescriptlang.org/tsconfig/strict.html" target="_blank" rel="noopener noreferrer">TSConfig <code>strict</code></a>.</p>
+
+  <p>Hai test không gọi thẳng hàm tạo JSON. Chúng mở server trên port <code>0</code> — yêu cầu hệ điều hành cấp một port đang rảnh — rồi dùng <code>fetch()</code> qua network boundary thật:</p>
+
+  <div class="code-block">
+    <span class="code-label">TypeScript — chiến lược integration test</span>
+<pre><code><span class="kw">async function</span> <span class="fn">listenOnRandomPort</span>(server: Server): Promise&lt;number&gt; {
+  <span class="kw">await new</span> Promise&lt;void&gt;((resolve, reject) =&gt; {
+    server.once(<span class="str">"error"</span>, reject);
+    <span class="cmt">// Port 0 để Windows chọn một port rảnh cho riêng test này.</span>
+    server.listen(<span class="num">0</span>, <span class="str">"127.0.0.1"</span>, resolve);
+  });
+
+  <span class="cmt">// Mã thật kiểm tra kiểu address trước khi trả về address.port.</span>
+  <span class="kw">return</span> (server.address() <span class="kw">as</span> { port: number }).port;
+}
+
+<span class="cmt">// Request đi qua HTTP thật; assertion quan sát contract bên ngoài.</span>
+<span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">`http://127.0.0.1:${port}/health`</span>);
+expect(response.status).toBe(<span class="num">200</span>);</code></pre>
+  </div>
+
+  <div class="quiz">
+    <h3>🧠 Kiểm tra nhanh (feedback ngay)</h3>
+    <div class="q">Câu 1. Vì sao integration test yêu cầu hệ điều hành cấp một port ngẫu nhiên?</div>
+    <button class="opt" data-correct="true" data-explain="Đúng. Test vẫn đi qua ranh giới mạng thật nhưng tránh tranh chấp một port cố định với test hoặc ứng dụng khác.">A. Để kiểm tra qua ranh giới mạng thật.</button>
+    <button class="opt" data-correct="false" data-explain="Type checker không phụ thuộc port. Port ngẫu nhiên giải quyết ownership tài nguyên mạng giữa các tiến trình hoặc test.">B. Để tránh phải dùng type checker hơn.</button>
+    <button class="opt" data-correct="false" data-explain="Hình thức JSON không liên quan số port. Điều ta cần là cô lập tài nguyên trong khi vẫn test HTTP thật.">C. Để làm phản hồi JSON trông đẹp.</button>
+    <div class="feedback"></div>
+  </div>
+
+  <h2>7. Quan sát ứng dụng bằng tay</h2>
+  <p>Integration test là bằng chứng tự động; bây giờ tự nhìn cùng contract qua terminal. Ở terminal thứ nhất:</p>
+
+  <div class="code-block">
+    <span class="code-label">PowerShell — terminal 1</span>
+<pre><code><span class="cmt"># Dependency đã được cài ở bước 4; chạy entry point thật.</span>
+Set-Location 'C:\Projects\changedetection.io\changelab'
+pnpm start
+
+<span class="cmt"># Khi hoàn tất quan sát, nhấn Ctrl+C để trả lại cổng 3100.</span></code></pre>
+  </div>
+
+  <p>Giữ terminal thứ nhất đang chạy. Mở terminal thứ hai:</p>
+
+  <div class="code-block">
+    <span class="code-label">PowerShell — terminal 2</span>
+<pre><code><span class="cmt"># Chuyển object PowerShell về JSON một dòng để thấy đúng contract HTTP.</span>
+Invoke-RestMethod -Uri 'http://127.0.0.1:3100/health' |
+  ConvertTo-Json -Compress</code></pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-label">Phản hồi đã kiểm chứng</span>
+<pre><code><span class="cmt"># Đây là dữ liệu nhận qua TCP/HTTP, không phải object gọi trực tiếp trong process.</span>
+{"service":"changelab","status":"ok","version":1}</code></pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="ct">✅ Sanity checklist</div>
+    <ul class="checklist">
+      <li><code>pnpm install --frozen-lockfile</code> kết thúc thành công.</li>
+      <li><code>pnpm check</code> báo 1 test file và 2 test đều passed.</li>
+      <li><code>GET /health</code> trả status <code>ok</code>, service <code>changelab</code>.</li>
+      <li>Nhấn <code>Ctrl+C</code> làm server dừng và trả lại cổng 3100.</li>
+      <li>Không cài package global, không sửa project Python gốc, không commit.</li>
+    </ul>
+  </div>
+
+  <h2>8. Nhiệm vụ hoàn thành Bài 00</h2>
+  <p>Hãy tự chạy chuỗi lệnh ở bước 4 và bước 6. Sau đó gửi lại trong chat đúng hai bằng chứng:</p>
+  <ol>
+    <li>Toàn bộ output của <code>pnpm check</code>.</li>
+    <li>Một câu trả lời bằng lời của bạn: <strong>Vì sao <code>createChangeLabServer()</code> không tự gọi <code>listen()</code>?</strong></li>
+  </ol>
+
+  <div class="callout warn">
+    <div class="ct">🧭 Điều kiện qua bài</div>
+    <p>Chưa cần sửa code. Bài chỉ hoàn tất khi output thật của bạn xanh và câu trả lời thể hiện được ý “caller sở hữu lifecycle/tài nguyên”. Khi đó người dạy mới cập nhật learning record và mở Bài 01.</p>
+  </div>
+
+  <h2>9. Câu hỏi tư duy (bắc cầu sang bài sau)</h2>
+  <p><code>/health</code> hiện chỉ chứng minh server sống. Nếu muốn chứng minh một hệ thống “theo dõi thay đổi website” đúng, ta phải định nghĩa những hành vi bên ngoài nào trước khi bàn đến class, database hay queue?</p>
+
+  <div class="next-box">
+    <div class="nl">→ Bài tiếp theo</div>
+    <div class="nt">Bài 01 · Định nghĩa parity: “build lại” nghĩa là gì?</div>
+    <p class="nd">Ta sẽ biến mục tiêu mơ hồ “giống changedetection.io” thành một contract có thể kiểm chứng và biết phần nào cố ý không sao chép.</p>
+  </div>
+
+  <div class="navbar">
+    <a class="disabled" aria-disabled="true">← Trước</a>
+    <a href="index.html">🏠 Mục lục</a>
+    <a class="disabled" aria-disabled="true">Sau →</a>
+  </div>
+
+  <p class="try-it">💬 <strong>Tôi là người dạy của bạn.</strong> Nếu một lệnh cho output khác, hãy dán nguyên lệnh và nguyên lỗi; đừng tự cài thêm package để “thử cho hết lỗi”.</p>
+
+</div>
+<script src="lesson-enhance.js"></script>
+</body>
+</html>
